@@ -159,7 +159,7 @@ async function failMedia(b) {
 
 // ---------- Telegram ----------
 async function hantarTelegram(b, btn) {
-  if (!TG.sedia()) { toast('Sambung bot Telegram dahulu'); return bukaTetapanTg() }
+  if (!TG.sedia()) { toast('Pilih group Telegram dahulu'); bukaTetapanTg(); return $('tgcari').click() }
   if (btn) btn.disabled = true
   toast('Menghantar ke Telegram...')
   try {
@@ -170,7 +170,7 @@ async function hantarTelegram(b, btn) {
 }
 function lukisTg() { $('bukaTg').classList.toggle('on', TG.sedia()) }
 function bukaTetapanTg() {
-  const t = TG.tetapan() || {}
+  const t = TG.tetapan()
   $('tgtoken').value = t.token || ''
   $('tgchat').innerHTML = '<option value="">Belum dipilih</option>' + (t.chat ? `<option value="${esc(t.chat)}" selected>${esc(t.nama || t.chat)}</option>` : '')
   $('tgid').value = ''
@@ -202,7 +202,7 @@ $('tguji').addEventListener('click', async e => {
   catch (err) { tgStatus(err.message) }
   finally { e.target.disabled = false }
 })
-$('tgbuang').addEventListener('click', () => { DB.simpanTetapan('telegram', null); $('dtg').close(); lukisTg(); toast('Tetapan Telegram dibuang') })
+$('tgbuang').addEventListener('click', () => { DB.simpanTetapan('telegram', null); $('dtg').close(); lukisTg(); toast('Group Telegram dibuang') })
 $('ftg').addEventListener('submit', e => {
   e.preventDefault()
   const token = $('tgtoken').value.trim(), sel = $('tgchat'), id = $('tgid').value.trim()

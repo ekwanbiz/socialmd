@@ -1,8 +1,11 @@
 // Hantar bahan (gambar/video + kapsyen) ke group Telegram melalui bot.
-// Token dan id group disimpan dalam pelayar sahaja (localStorage), tidak dalam kod.
+// Id group disimpan dalam pelayar (localStorage).
 const TG = (() => {
   const API = 'https://api.telegram.org/bot'
-  const tetapan = () => DB.tetapan('telegram', null)
+  // Token bot Cikgu Ikhwan (dimasukkan atas permintaan cikgu, repo public).
+  // Tetapan dalam pelayar akan mengatasi token ini jika diisi.
+  const TOKEN_ASAL = '9056333299:AAEROzmKHHJfCr_0gDqmuXUb5CJ3riEh0ns'
+  const tetapan = () => { const t = DB.tetapan('telegram', null) || {}; return { ...t, token: t.token || TOKEN_ASAL } }
   const sedia = () => { const t = tetapan(); return !!(t?.token && t?.chat) }
 
   async function panggil(token, kaedah, data) {
