@@ -18,7 +18,7 @@
 <div class="hb"><header>
   <div class="top">
     <div class="brand"><img class="logo" src="ikon.svg" width="44" height="44" alt=""><div><h1>socialMd</h1><p class="sub">Susun bahan Threads, TikTok dan Facebook. Cikgu post sendiri.</p></div></div>
-    <div class="hbtn"><button id="bukaTg" class="tgb" aria-label="Tetapan Telegram">Telegram</button><button class="pri" id="tambah">+ Bahan baru</button></div>
+    <button class="pri" id="tambah">+ Bahan baru</button>
   </div>
   <nav id="nav" aria-label="Gaya paparan"></nav>
 </header></div>
@@ -61,32 +61,15 @@
   <div class="btns">
     <button type="button" id="bpadam">Padam</button><span class="sp"></span>
     <button type="button" id="bmuat">Muat turun media</button>
-    <button type="button" id="btg" class="tgk">Hantar ke Telegram</button>
+    <button type="button" id="btg" class="tgk">Kongsi ke Telegram</button>
     <button type="button" id="bsalin">Salin kapsyen</button>
     <button type="button" id="bbatal">Batal</button>
     <button class="pri" id="bsimpan">Simpan</button>
   </div>
 </form></dialog>
-<dialog id="dtg"><form class="dlg" id="ftg">
-  <h2>Hantar ke group Telegram</h2>
-  <p class="kecil">Token bot dah dimasukkan. Wan cuma perlu pilih group sekali di setiap peranti.</p>
-  <ol class="langkah">
-    <li>Guna bot sedia ada, atau buat baru di <b>@BotFather</b> (<b>/newbot</b>). Token bot ada di @BotFather &gt; <b>/mybots</b> &gt; API Token.</li>
-    <li>Masukkan bot itu ke group wan (Tambah ahli, cari nama bot).</li>
-    <li>Hantar satu mesej apa-apa dalam group itu.</li>
-    <li>Tampal token di bawah, tekan <b>Cari group</b>, pilih group, tekan <b>Simpan</b>.</li>
-  </ol>
-  <label class="f"><span>Token bot</span><input id="tgtoken" autocomplete="off" spellcheck="false" placeholder="123456789:ABC..."></label>
-  <div class="btns"><button type="button" id="tgcari">Cari group</button></div>
-  <label class="f"><span>Group</span><select id="tgchat"><option value="">Belum dipilih</option></select></label>
-  <label class="f"><span>Atau taip ID group sendiri (contoh -1001234567890)</span><input id="tgid" inputmode="numeric" autocomplete="off"></label>
-  <p class="cnt" id="tgstatus"></p>
-  <div class="btns"><button type="button" id="tgbuang">Buang group</button><span class="sp"></span><button type="button" id="tguji">Hantar mesej uji</button><button type="button" id="tgbatal">Batal</button><button class="pri">Simpan</button></div>
-</form></dialog>
 <div class="toast" id="toast" role="status" style="display:none"></div>
 
 <script src="db.js"></script>
-<script src="telegram.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
