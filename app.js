@@ -50,7 +50,7 @@ function gambarKecil(b, kosong = true) {
   return `<div class="tw">${m.thumb ? `<img class="thumb" src="${m.thumb}" alt="">` : `<div class="ph">${m.type === 'video' ? 'Video' : 'Gambar'}: ${esc(m.name)}</div>`}${m.type === 'video' ? '<span class="main">▶</span>' : ''}${b.media.length > 1 ? `<span class="kira">1/${b.media.length}</span>` : ''}</div>`
 }
 const kad = (b, o = {}) => `<div class="card${b.st === 'post' ? ' done' : ''}" draggable="true" data-id="${b.id}" tabindex="0" role="button">${o.gambar ? gambarKecil(b) : ''}<div class="t">${esc(b.title)}</div><div class="m">${lencana(b.pl)}${o.tanpaMasa ? '' : ' ' + bila(b)}</div></div>`
-const tindakan = (b, penuh) => `<button data-muat="${b.id}">${penuh ? 'Muat turun media' : 'Muat turun'}</button><button data-salin="${b.id}">${penuh ? 'Salin kapsyen' : 'Salin'}</button><button data-ubah="${b.id}">Ubah</button>${b.st !== 'post' ? `<button class="${penuh ? 'pri' : ''}" data-dah="${b.id}">Dah post</button>` : ''}`
+const tindakan = (b, penuh) => `<button data-muat="${b.id}">${penuh ? 'Muat turun media' : 'Muat turun'}</button><button data-salin="${b.id}">${penuh ? 'Salin kapsyen' : 'Salin'}</button><button class="tgk" data-tg="${b.id}">${penuh ? 'Hantar ke Telegram' : 'Telegram'}</button><button data-ubah="${b.id}">Ubah</button>${b.st !== 'post' ? `<button class="${penuh ? 'pri' : ''}" data-dah="${b.id}">Dah post</button>` : ''}`
 
 // ---------- 5 gaya paparan ----------
 const PAPARAN = {
@@ -132,11 +132,7 @@ function alih(id, sasaran) {
 async function muatTurun(b) {
   const sen = b?.media || []
   if (!sen.length) return toast('Bahan ini belum ada gambar atau video.')
-  const fail = []
-  for (const m of sen) {
-    const blob = m.fail || await DB.ambilMedia(m.id)
-    if (blob) fail.push(new File([blob], m.name || 'media', { type: blob.type || m.mime }))
-  }
+  const fail = (await failMedia(b)).map(x => x.file)
   if (!fail.length) return toast('Fail media tak dijumpai dalam pelayar ini.')
   // Telefon: menu kongsi, pilih "Simpan" ke galeri. Komputer: terus ke Downloads.
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: fail })) {
@@ -151,6 +147,71 @@ async function muatTurun(b) {
   }
   toast(fail.length > 1 ? `${fail.length} fail dimuat turun` : 'Fail dimuat turun')
 }
+// Kumpul fail media asal satu bahan
+async function failMedia(b) {
+  const hasil = []
+  for (const m of b?.media || []) {
+    const blob = m.fail || await DB.ambilMedia(m.id)
+    if (blob) hasil.push({ type: m.type, file: new File([blob], m.name || 'media', { type: blob.type || m.mime }) })
+  }
+  return hasil
+}
+
+// ---------- Telegram ----------
+async function hantarTelegram(b, btn) {
+  if (!TG.sedia()) { toast('Sambung bot Telegram dahulu'); return bukaTetapanTg() }
+  if (btn) btn.disabled = true
+  toast('Menghantar ke Telegram...')
+  try {
+    await TG.hantar(TG.tetapan(), b.cap, await failMedia(b))
+    toast('Dihantar ke ' + (TG.tetapan().nama || 'group Telegram'))
+  } catch (e) { toast(e.message || 'Tak dapat hantar. Semak internet.') }
+  finally { if (btn) btn.disabled = false }
+}
+function lukisTg() { $('bukaTg').classList.toggle('on', TG.sedia()) }
+function bukaTetapanTg() {
+  const t = TG.tetapan() || {}
+  $('tgtoken').value = t.token || ''
+  $('tgchat').innerHTML = '<option value="">Belum dipilih</option>' + (t.chat ? `<option value="${esc(t.chat)}" selected>${esc(t.nama || t.chat)}</option>` : '')
+  $('tgid').value = ''
+  $('tgstatus').textContent = t.chat ? 'Tersambung.' : ''
+  $('dtg').showModal()
+}
+const tgStatus = m => { $('tgstatus').textContent = m }
+$('bukaTg').addEventListener('click', bukaTetapanTg)
+$('tgbatal').addEventListener('click', () => $('dtg').close())
+$('tgcari').addEventListener('click', async e => {
+  const token = $('tgtoken').value.trim()
+  if (!token) return tgStatus('Tampal token bot dahulu.')
+  e.target.disabled = true; tgStatus('Mencari group...')
+  try {
+    const g = await TG.cariGroup(token)
+    if (!g.length) tgStatus('Tiada group dijumpai. Pastikan bot dalam group, hantar satu mesej dalam group, kemudian cuba lagi.')
+    else {
+      $('tgchat').innerHTML = g.map(x => `<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('')
+      tgStatus(g.length + ' group dijumpai. Pilih dan tekan Simpan.')
+    }
+  } catch (err) { tgStatus(err.message || 'Tak dapat sambung ke Telegram.') }
+  finally { e.target.disabled = false }
+})
+$('tguji').addEventListener('click', async e => {
+  const token = $('tgtoken').value.trim(), chat = $('tgid').value.trim() || $('tgchat').value
+  if (!token || !chat) return tgStatus('Isi token dan pilih group dahulu.')
+  e.target.disabled = true; tgStatus('Menghantar mesej uji...')
+  try { await TG.uji(token, chat); tgStatus('Mesej uji dihantar. Semak group.') }
+  catch (err) { tgStatus(err.message) }
+  finally { e.target.disabled = false }
+})
+$('tgbuang').addEventListener('click', () => { DB.simpanTetapan('telegram', null); $('dtg').close(); lukisTg(); toast('Tetapan Telegram dibuang') })
+$('ftg').addEventListener('submit', e => {
+  e.preventDefault()
+  const token = $('tgtoken').value.trim(), sel = $('tgchat'), id = $('tgid').value.trim()
+  const chat = id || sel.value
+  if (!token || !chat) return tgStatus('Isi token dan pilih group dahulu.')
+  DB.simpanTetapan('telegram', { token, chat, nama: id ? '' : sel.selectedOptions[0]?.textContent || '' })
+  $('dtg').close(); lukisTg(); toast('Telegram disambung')
+})
+
 async function salin(teks) {
   try { await navigator.clipboard.writeText(teks || ''); toast('Kapsyen disalin') }
   catch {
@@ -239,6 +300,7 @@ $('fmedia').addEventListener('click', e => {
 $('bbatal').addEventListener('click', () => $('dlg').close())
 $('bsalin').addEventListener('click', () => salin($('fcap').value))
 $('bmuat').addEventListener('click', () => muatTurun(draf))
+$('btg').addEventListener('click', e => hantarTelegram({ ...draf, cap: $('fcap').value }, e.target))
 let sediaPadam = 0
 $('bpadam').addEventListener('click', async () => {
   if (!sediaPadam) { sediaPadam = 1; $('bpadam').textContent = 'Tekan lagi untuk padam'; setTimeout(() => { sediaPadam = 0; $('bpadam').textContent = 'Padam' }, 3000); return }
@@ -275,7 +337,7 @@ document.querySelectorAll('.tools [data-p]').forEach(c => c.addEventListener('ch
 $('tunjukDah').addEventListener('change', e => { tunjukDah = e.target.checked; render() })
 
 $('view').addEventListener('click', e => {
-  const b = e.target.closest('[data-nav],[data-baru],[data-muat],[data-salin],[data-ubah],[data-dah],[data-id]')
+  const b = e.target.closest('[data-nav],[data-baru],[data-muat],[data-salin],[data-tg],[data-ubah],[data-dah],[data-id]')
   if (!b) return
   const d = b.dataset
   if (d.nav) {
@@ -291,6 +353,7 @@ $('view').addEventListener('click', e => {
   if ('baru' in d) return bukaBorang(null, d.baru ? { date: d.baru } : {})
   if (d.muat) return muatTurun(cari(d.muat))
   if (d.salin) return salin(cari(d.salin).cap)
+  if (d.tg) return hantarTelegram(cari(d.tg), b)
   if (d.dah) { kemas({ ...cari(d.dah), st: 'post' }); return toast('Ditanda dah post') }
   bukaBorang(cari(d.ubah || d.id))
 })
@@ -308,6 +371,7 @@ $('view').addEventListener('drop', e => {
 $('view').addEventListener('dragend', () => { seret = null; document.querySelectorAll('.over').forEach(x => x.classList.remove('over')) })
 
 // ---------- mula ----------
+lukisTg()
 DB.mintaKekal()
 DB.senaraiBahan().then(s => { semua = s; render() }).catch(() => { semua = []; render(); toast('Pelayar ini tak benarkan simpanan.') })
 }
