@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E3D14">
+<title>socialMd</title>
+<meta name="claude:search" content="socialMd ialah app untuk susun bahan post Threads, TikTok dan Facebook serta jadual bila nak post, tanpa auto post. Ada lima gaya paparan: papan kanban, kalendar bulan, galeri dengan minggu, pratonton feed dan senarai ikut hari. Setiap bahan boleh ada gambar atau video, semakan saiz ikut platform, butang salin kapsyen dan muat turun media. Jalur atas hijau gelap dengan lime, latar cerah.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hb"><header>
+  <div class="top">
+    <div class="brand"><img class="logo" src="ikon.svg" width="44" height="44" alt=""><div><h1>socialMd</h1><p class="sub">Susun bahan Threads, TikTok dan Facebook. Cikgu post sendiri.</p></div></div>
+    <button class="pri" id="tambah">+ Bahan baru</button>
+  </div>
+  <nav id="nav" aria-label="Gaya paparan"></nav>
+</header></div>
+
+<main>
+  <div class="tools">
+    <span class="lbl">Tapis:</span>
+    <label><input type="checkbox" data-p="th" checked> <span class="pf th">TH</span> Threads</label>
+    <label><input type="checkbox" data-p="tt" checked> <span class="pf tt">TT</span> TikTok</label>
+    <label><input type="checkbox" data-p="fb" checked> <span class="pf fb">FB</span> Facebook</label>
+    <span class="sp"></span>
+    <label><input type="checkbox" id="tunjukDah"> Tunjuk yang dah post</label>
+  </div>
+  <div id="view"><p class="empty">Memuatkan...</p></div>
+  <p class="note">Bahan disimpan dalam pelayar peranti ini sahaja. Jika guna telefon dan komputer, bahan tidak dikongsi antara keduanya.</p>
+</main>
+
+<footer class="milik"><p class="mc">© 2026 socialMd · Cikgu Ikhwan · Hak cipta terpelihara</p></footer>
+
+<dialog id="dlg"><form class="dlg" id="frm">
+  <h2 id="dt">Bahan baru</h2>
+  <label class="f"><span>Tajuk (untuk cikgu sahaja)</span><input id="ftajuk" required></label>
+  <div class="f"><span>Platform</span><div class="chk">
+    <label><input type="checkbox" name="pl" value="th"> <span class="pf th">TH</span> Threads</label>
+    <label><input type="checkbox" name="pl" value="tt"> <span class="pf tt">TT</span> TikTok</label>
+    <label><input type="checkbox" name="pl" value="fb"> <span class="pf fb">FB</span> Facebook</label>
+  </div></div>
+  <label class="f"><span>Kapsyen</span><textarea id="fcap"></textarea><span class="cnt" id="fcnt"></span></label>
+  <div class="two">
+    <label class="f"><span>Status</span><select id="fst"></select></label>
+    <label class="f"><span>Tarikh post</span><input type="date" id="ftarikh"></label>
+    <label class="f"><span>Masa</span><input type="time" id="fmasa"></label>
+  </div>
+  <div class="f"><span>Gambar atau video (boleh pilih banyak, untuk post foto/karusel)</span>
+    <input type="file" id="ffail" accept="image/*,video/*" multiple>
+    <span class="cnt" id="fproses"></span>
+    <div class="mlist" id="fmedia"></div>
+  </div>
+  <div id="fformat"></div>
+  <div class="btns">
+    <button type="button" id="bpadam">Padam</button><span class="sp"></span>
+    <button type="button" id="bmuat">Muat turun media</button>
+    <button type="button" id="bsalin">Salin kapsyen</button>
+    <button type="button" id="bbatal">Batal</button>
+    <button class="pri" id="bsimpan">Simpan</button>
+  </div>
+</form></dialog>
+<div class="toast" id="toast" role="status" style="display:none"></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
